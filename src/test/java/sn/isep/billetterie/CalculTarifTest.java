@@ -1,59 +1,45 @@
 package sn.isep.billetterie;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import static org.junit.jupiter.api.Assertions.*;
 
 class CalculTarifTest {
-
-    private final CalculTarif calcul = new CalculTarif();
+    CalculTarif tarif = new CalculTarif();
 
     @Test
-    void un_adulte_en_zone_1_paie_200_francs() {
-        // Arrange : le calculateur est prêt (champ ci-dessus)
-        // Act
-        int prix = calcul.prix(1, 30, false);
-        // Assert
-        assertThat(prix).isEqualTo(200);
+    void zone1Coute200() { assertEquals(200, tarif.prix(1, 30, false)); }
+    @Test
+    void zone2Coute400() { assertEquals(400, tarif.prix(2, 30, false)); }
+    @Test
+    void zone3Coute600() { assertEquals(600, tarif.prix(3, 30, false)); }
+    @Test
+    void moinsDe5AnsGratuit() {
+        assertEquals(0, tarif.prix(1, 4, false));
+        assertEquals(0, tarif.prix(1, 0, false));
     }
     @Test
-void un_adulte_en_zone_3_paie_600_francs() {
-    // Act
-    int prix = calcul.prix(3, 30, false);
-    // Assert
-    assertThat(prix).isEqualTo(600);
-}
- // <-- fin de ton test zone 3, ligne 25
+    void a5AnsPaye() { assertEquals(200, tarif.prix(1, 5, false)); }
+    @Test
+    void senior60A50Pourcent() { assertEquals(100, tarif.prix(1, 60, false)); }
+    @Test
+    void a59AnsPasSenior() { assertEquals(200, tarif.prix(1, 59, false)); }
+    @Test
+    void etudiantA25Pourcent() { assertEquals(150, tarif.prix(1, 30, true)); }
+    @Test
+    void seniorEtudiantGarde50Pourcent() { assertEquals(100, tarif.prix(1, 65, true)); }
 
-
-
-@Test
-void senior_70_ans_zone_2_paie_200() {
-    int prix = calcul.prix(2, 70, false);
-    assertThat(prix).isEqualTo(200);
-}
-
-@Test
-void etudiant_60_ans_zone_2_paie_200_une_seule_reduction() {
-    int prix = calcul.prix(2, 60, true);
-    assertThat(prix).isEqualTo(200);
-}
-
-@Test
-void etudiant_20_ans_zone_2_paie_300_reclamation() {
-    int prix = calcul.prix(2, 20, true);
-    assertThat(prix).isEqualTo(300);
-}
-
-    // TODO chapitre 2 : un test par ligne du tableau des tarifs.
-    // TODO chapitre 3 : paramétrer les limites (4 et 5 ans, 59 et 60 ans) et les refus.
-           @Test
-    void senior_70_ans_zone_3_paie_300() {
-        assertThat(calcul.prix(3, 70, false)).isEqualTo(300);
+    @ParameterizedTest
+    @ValueSource(ints = {0, 4, -1})
+    void zonesInconnuesRefusees(int zone) {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> tarif.prix(zone, 30, false));
+        assertEquals("Zone inconnue : " + zone, e.getMessage());
     }
 
     @Test
-    void enfant_5_ans_zone_1_paie_200() {
-        assertThat(calcul.prix(1, 5, false)).isEqualTo(200);
+    void ageNegatifRefuseAvecMessageExact() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> tarif.prix(1, -1, false));
+        assertEquals("Age negatif : -1", e.getMessage());
     }
 }
